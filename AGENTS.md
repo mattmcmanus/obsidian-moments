@@ -43,7 +43,7 @@ Always run `npm run lint && npm test && npm run build` after changes.
 - Use typed interface augmentation for internal plugin APIs (avoid `any`)
 - Use `void` operator for floating promises in event handlers
 - Use sync callbacks with `void asyncThing()` for Obsidian UI callbacks
-- Cast vault for `getConfig`: `this.app.vault as Vault & { getConfig: ... }`
+- Prefer public APIs over internal config: `app.fileManager.getNewFileParent()` for the new-note folder, direct function calls instead of `app.commands.executeCommandById`
 
 ### Key design decisions
 

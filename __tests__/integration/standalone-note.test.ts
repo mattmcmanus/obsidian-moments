@@ -1,4 +1,5 @@
-import { createStandaloneNote } from '../../src/commands/standalone-note';
+import { createStandaloneNote, getNewNoteFolderPath } from '../../src/commands/standalone-note';
+import type { App } from 'obsidian';
 import { createFakeApp } from '../helpers/fake-app';
 import { DEFAULT_SETTINGS } from '../../src/settings/settings';
 import type { MomentsSettings } from '../../src/settings/settings';
@@ -120,5 +121,53 @@ describe('createStandaloneNote', () => {
 		expect(createdFiles.map((f) => f.path)).toEqual([
 			'2026-05-21 - Test.md',
 		]);
+	});
+});
+
+describe('getNewNoteFolderPath', () => {
+	function appWith(
+		activePath: string | null,
+		resolve: (sourcePath: string) => { path: string; root: boolean }
+	): { app: App; calls: string[] } {
+		const calls: string[] = [];
+		const app = {
+			workspace: {
+				getActiveFile: () => (activePath ? { path: activePath } : null),
+			},
+			fileManager: {
+				getNewFileParent: (sourcePath: string) => {
+					calls.push(sourcePath);
+					const { path, root } = resolve(sourcePath);
+					return { path, isRoot: () => root };
+				},
+			},
+		} as unknown as App;
+		return { app, calls };
+	}
+
+	it('returns the folder Obsidian resolves for the active file', () => {
+		const { app, calls } = appWith('Projects/Plan.md', () => ({
+			path: 'Projects',
+			root: false,
+		}));
+
+		expect(getNewNoteFolderPath(app)).toBe('Projects');
+		expect(calls).toEqual(['Projects/Plan.md']);
+	});
+
+	it('returns an empty string for the vault root', () => {
+		const { app } = appWith('Plan.md', () => ({ path: '/', root: true }));
+
+		expect(getNewNoteFolderPath(app)).toBe('');
+	});
+
+	it('passes an empty source path when no file is active', () => {
+		const { app, calls } = appWith(null, () => ({
+			path: 'Inbox',
+			root: false,
+		}));
+
+		expect(getNewNoteFolderPath(app)).toBe('Inbox');
+		expect(calls).toEqual(['']);
 	});
 });

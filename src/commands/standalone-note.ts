@@ -60,3 +60,13 @@ export async function createStandaloneNote(
 	const file = await app.vault.create(fullPath, content);
 	return { file, existed: false };
 }
+
+/**
+ * Get the folder path for new notes from Obsidian's "Default location for new
+ * notes" setting, resolved against the active file. Returns '' for the vault root.
+ */
+export function getNewNoteFolderPath(app: App): string {
+	const sourcePath = app.workspace.getActiveFile()?.path ?? '';
+	const folder = app.fileManager.getNewFileParent(sourcePath);
+	return folder.isRoot() ? '' : folder.path;
+}
