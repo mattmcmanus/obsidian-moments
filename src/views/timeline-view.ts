@@ -8,6 +8,7 @@ import { debug, debugTimed } from '../utils/debug';
 import { getPreviousMonth, groupMomentsByDate, formatActiveFileIndicator, findMonthWithDates, hasDatesBefore, computeHeaderControlsState } from '../core/timeline-helpers';
 import { timelineRenderDecision } from '../core/timeline-fingerprint';
 import { GoToDateModal } from '../ui/go-to-date-modal';
+import { createStandaloneMoment } from '../commands/create-standalone';
 
 /**
  * Timeline view displaying moments grouped by day.
@@ -815,10 +816,7 @@ export class TimelineView extends ItemView {
 			text: 'Create your first moment',
 		});
 		createBtn.addEventListener('click', () => {
-			const app = this.app as typeof this.app & {
-				commands: { executeCommandById: (id: string) => void };
-			};
-			app.commands.executeCommandById('moments:create-standalone');
+			createStandaloneMoment(this.app, this.plugin.settings);
 		});
 	}
 

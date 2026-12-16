@@ -1,42 +1,12 @@
 import { App, Notice } from 'obsidian';
 import type { MomentsSettings } from '../settings/settings';
 import { MomentModal } from '../ui/moment-modal';
-import { createStandaloneNote } from './standalone-note';
+import { createStandaloneNote, getNewNoteFolderPath } from './standalone-note';
 import {
 	hasTemplatesAvailable,
 	TemplateSuggesterModal,
 	applyTemplate,
 } from '../ui/template-suggester';
-
-/**
- * Get the folder path for new notes based on Obsidian's settings.
- */
-function getNewNoteFolderPath(app: App): string {
-	// Access Obsidian's internal config for new file location
-	const vault = app.vault as App['vault'] & {
-		getConfig(key: string): unknown;
-	};
-	const newFileLocation = vault.getConfig('newFileLocation') as
-		| string
-		| undefined;
-	const newFileFolderPath = vault.getConfig('newFileFolderPath') as
-		| string
-		| undefined;
-
-	if (newFileLocation === 'folder' && newFileFolderPath) {
-		return newFileFolderPath;
-	}
-
-	if (newFileLocation === 'current') {
-		const activeFile = app.workspace.getActiveFile();
-		if (activeFile) {
-			return activeFile.parent?.path || '';
-		}
-	}
-
-	// Default: vault root
-	return '';
-}
 
 /**
  * Execute the create standalone moment command.

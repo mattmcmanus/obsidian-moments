@@ -2,6 +2,8 @@ import { Plugin, TFile, WorkspaceLeaf, Menu, MenuItem, debounce } from 'obsidian
 import { MomentsSettings, DEFAULT_SETTINGS } from './settings/settings';
 import { MomentsSettingTab } from './settings/settings-tab';
 import { registerCommands } from './commands/index';
+import { addInlineMoment } from './commands/add-inline';
+import { createStandaloneMoment } from './commands/create-standalone';
 import { TimelineView } from './views/timeline-view';
 import { RIBBON_ICON, TIMELINE_VIEW_TYPE, COMMANDS } from './constants';
 import type { Moment, MomentCache, ImplicitMoment, TimelineFilter } from './types';
@@ -119,7 +121,7 @@ export default class MomentsPlugin extends Plugin {
 					.setTitle('Insert inline moment in current file')
 					.setIcon('plus')
 					.onClick(() => {
-						this.executeCommand('moments:add-inline');
+						void addInlineMoment(this.app, this.settings);
 					})
 			);
 
@@ -128,7 +130,7 @@ export default class MomentsPlugin extends Plugin {
 					.setTitle('Create new standalone moment')
 					.setIcon('file-plus')
 					.onClick(() => {
-						this.executeCommand('moments:create-standalone');
+						createStandaloneMoment(this.app, this.settings);
 					})
 			);
 
@@ -206,13 +208,6 @@ export default class MomentsPlugin extends Plugin {
 				}
 			});
 		});
-	}
-
-	private executeCommand(commandId: string): void {
-		const app = this.app as typeof this.app & {
-			commands: { executeCommandById: (id: string) => void };
-		};
-		app.commands.executeCommandById(commandId);
 	}
 
 	onunload() {
